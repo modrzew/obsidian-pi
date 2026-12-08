@@ -1,0 +1,3 @@
+[run]
+# Run scripts and package binaries (tsc, eslint) with Bun, even if another runtime is installed.
+bun = true
