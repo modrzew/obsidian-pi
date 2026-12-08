@@ -8,19 +8,17 @@ import {
 } from 'obsidian';
 import {
 	DEFAULT_SETTINGS,
-	MyPluginSettings,
-	SampleSettingTab,
+	PiSettings,
+	PiSettingTab,
 } from './settings';
-
-// Remember to rename these classes and interfaces!
 
 /**
  * The plugin's entry point. Obsidian creates one instance of this class
- * when the plugin is enabled and calls {@link MyPlugin.onload}.
+ * when the plugin is enabled and calls {@link PiPlugin.onload}.
  */
-export default class MyPlugin extends Plugin {
-	/** The current settings, loaded in {@link MyPlugin.onload}. */
-	settings!: MyPluginSettings;
+export default class PiPlugin extends Plugin {
+	/** The current settings, loaded in {@link PiPlugin.onload}. */
+	settings!: PiSettings;
 
 	/**
 	 * Called when the plugin is enabled. Register commands, views and
@@ -45,7 +43,7 @@ export default class MyPlugin extends Plugin {
 			id: 'open-modal-simple',
 			name: 'Open modal (simple)',
 			callback: () => {
-				new SampleModal(this.app).open();
+				new MessageModal(this.app).open();
 			},
 		});
 		// This adds an editor command that can perform some operation on the current editor instance
@@ -71,7 +69,7 @@ export default class MyPlugin extends Plugin {
 					// If checking is true, we're simply "checking" if the command can be run.
 					// If checking is false, then we want to actually perform the operation.
 					if (!checking) {
-						new SampleModal(this.app).open();
+						new MessageModal(this.app).open();
 					}
 
 					// This command will only show up in Command Palette when the check function returns true
@@ -82,18 +80,7 @@ export default class MyPlugin extends Plugin {
 		});
 
 		// This adds a settings tab so the user can configure various aspects of the plugin
-		this.addSettingTab(new SampleSettingTab(this.app, this));
-
-		// If the plugin hooks up any global DOM events (on parts of the app that doesn't belong to this plugin)
-		// Using this function will automatically remove the event listener when this plugin is disabled.
-		this.registerDomEvent(activeDocument, 'click', (_evt: MouseEvent) => {
-			new Notice('Click');
-		});
-
-		// When registering intervals, this function will automatically clear the interval when the plugin is disabled.
-		this.registerInterval(
-			window.setInterval(() => console.log('setInterval'), 5 * 60 * 1000),
-		);
+		this.addSettingTab(new PiSettingTab(this.app, this));
 	}
 
 	/**
@@ -110,7 +97,7 @@ export default class MyPlugin extends Plugin {
 		this.settings = Object.assign(
 			{},
 			DEFAULT_SETTINGS,
-			(await this.loadData()) as Partial<MyPluginSettings>,
+			(await this.loadData()) as Partial<PiSettings>,
 		);
 	}
 
@@ -121,7 +108,7 @@ export default class MyPlugin extends Plugin {
 }
 
 /** A modal that shows a short message, opened by the sample commands. */
-class SampleModal extends Modal {
+class MessageModal extends Modal {
 	onOpen() {
 		const { contentEl } = this;
 		contentEl.setText('Woah!');

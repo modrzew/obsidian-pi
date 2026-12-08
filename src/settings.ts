@@ -1,22 +1,22 @@
 import { App, PluginSettingTab, Setting } from 'obsidian';
-import MyPlugin from './main';
+import PiPlugin from './main';
 
 /** The settings this plugin saves. */
-export interface MyPluginSettings {
+export interface PiSettings {
 	/** An example text setting. */
-	mySetting: string;
+	secret: string;
 }
 
 /** The value of each setting until the user changes it. */
-export const DEFAULT_SETTINGS: MyPluginSettings = {
-	mySetting: 'default',
+export const DEFAULT_SETTINGS: PiSettings = {
+	secret: 'default',
 };
 
 /** The plugin's tab in the Obsidian settings window. */
-export class SampleSettingTab extends PluginSettingTab {
-	plugin: MyPlugin;
+export class PiSettingTab extends PluginSettingTab {
+	plugin: PiPlugin;
 
-	constructor(app: App, plugin: MyPlugin) {
+	constructor(app: App, plugin: PiPlugin) {
 		super(app, plugin);
 		this.plugin = plugin;
 	}
@@ -33,9 +33,9 @@ export class SampleSettingTab extends PluginSettingTab {
 			.addText((text) =>
 				text
 					.setPlaceholder('Enter your secret')
-					.setValue(this.plugin.settings.mySetting)
+					.setValue(this.plugin.settings.secret)
 					.onChange(async (value) => {
-						this.plugin.settings.mySetting = value;
+						this.plugin.settings.secret = value;
 						await this.plugin.saveSettings();
 					}),
 			);
