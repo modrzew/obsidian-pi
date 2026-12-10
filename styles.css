@@ -1,8 +1,259 @@
-/*
+/* Layout only. Colours, spacing, radii and type come from the theme's variables. */
 
-This CSS file will be included with your plugin, and
-available in the app when your plugin is enabled.
+.pi-chat-view {
+	display: flex;
+	flex-direction: column;
+	padding: 0;
+	overflow: hidden;
+}
 
-If your plugin does not need CSS, delete this file.
+.pi-chat-screen {
+	display: flex;
+	flex-direction: column;
+	flex: 1 1 auto;
+	min-height: 0;
+}
 
-*/
+.pi-chat-status-detail {
+	margin-top: var(--size-4-2);
+	font-family: var(--font-monospace);
+	overflow-wrap: anywhere;
+}
+
+/* Chat list */
+
+.pi-chat-list {
+	flex: 1 1 auto;
+	overflow-y: auto;
+	padding: var(--size-4-1) var(--size-4-2) var(--size-4-4);
+}
+
+.pi-chat-list-item {
+	align-items: center;
+}
+
+.pi-chat-list-title {
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+/* Chat */
+
+.pi-chat-header {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-1);
+}
+
+.pi-chat-title {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	text-align: center;
+	font-size: var(--font-ui-small);
+	font-weight: var(--font-semibold);
+}
+
+.pi-chat-transcript {
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow-y: auto;
+	padding: var(--size-4-2) var(--size-4-3) var(--size-4-4);
+	user-select: text;
+}
+
+.pi-chat-messages {
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-4-3);
+}
+
+.pi-chat-message {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.pi-chat-user {
+	align-items: flex-end;
+}
+
+.pi-chat-user-content {
+	max-width: 85%;
+}
+
+.pi-chat-user-text {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	padding: var(--size-4-2) var(--size-4-3);
+	border-radius: var(--radius-m);
+	background-color: var(--background-modifier-hover);
+}
+
+.pi-chat-custom {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	color: var(--text-muted);
+}
+
+.pi-chat-actions {
+	display: flex;
+	gap: var(--size-2-1);
+	opacity: 0;
+}
+
+.pi-chat-message:hover .pi-chat-actions,
+.pi-chat-message:focus-within .pi-chat-actions {
+	opacity: 1;
+}
+
+.pi-chat-screen.is-running .pi-chat-edit-button {
+	display: none;
+}
+
+.pi-chat-blocks {
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-2-2);
+}
+
+.pi-chat-markdown {
+	overflow-wrap: anywhere;
+}
+
+.pi-chat-markdown > :first-child {
+	margin-top: 0;
+}
+
+.pi-chat-markdown > :last-child {
+	margin-bottom: 0;
+}
+
+.pi-chat-footer {
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-2-2);
+}
+
+.pi-chat-note {
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+.pi-chat-error {
+	color: var(--text-error);
+	font-size: var(--font-ui-small);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+.pi-chat-divider {
+	color: var(--text-faint);
+	font-size: var(--font-ui-smaller);
+	text-align: center;
+}
+
+.pi-chat-activity {
+	margin-top: var(--size-4-3);
+}
+
+/* Thinking and tool calls */
+
+.pi-chat-collapsible-title {
+	display: flex;
+	gap: var(--size-4-2);
+	min-width: 0;
+	white-space: nowrap;
+}
+
+.pi-chat-tool-name {
+	flex-shrink: 0;
+	font-family: var(--font-monospace);
+}
+
+.pi-chat-tool-summary {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	color: var(--text-muted);
+}
+
+.pi-chat-tool-status {
+	display: flex;
+}
+
+.pi-chat-tool-status.mod-failed {
+	color: var(--text-error);
+}
+
+.pi-chat-tool-status .svg-icon {
+	width: var(--icon-xs);
+	height: var(--icon-xs);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.pi-chat-tool-status.mod-running .svg-icon {
+		animation: pi-chat-spin 1s linear infinite;
+	}
+}
+
+@keyframes pi-chat-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+.pi-chat-pre {
+	max-height: 20em;
+	overflow: auto;
+	margin: var(--size-2-2) 0;
+	padding: var(--size-4-2);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	font-family: var(--font-monospace);
+	font-size: var(--code-size);
+	border-radius: var(--code-radius);
+	background-color: var(--code-background);
+}
+
+/* Composer and editing */
+
+.pi-chat-composer {
+	display: flex;
+	align-items: flex-end;
+	gap: var(--size-4-2);
+	padding: var(--size-4-2) var(--size-4-3);
+	border-top: var(--border-width) solid var(--background-modifier-border);
+}
+
+.pi-chat-footer-status {
+	border-top: var(--border-width) solid var(--background-modifier-border);
+}
+
+.pi-chat-input {
+	flex: 1 1 auto;
+	height: var(--pi-chat-input-height, auto);
+	min-height: var(--input-height);
+	max-height: 40vh;
+	resize: none;
+	overflow-y: auto;
+}
+
+.pi-chat-send {
+	flex-shrink: 0;
+}
+
+.pi-chat-edit {
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-4-2);
+	width: 100%;
+}
+
+.pi-chat-edit-buttons {
+	display: flex;
+	justify-content: flex-end;
+	gap: var(--size-4-2);
+}

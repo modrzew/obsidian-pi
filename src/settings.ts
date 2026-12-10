@@ -1,43 +1,43 @@
-import { App, PluginSettingTab, Setting } from 'obsidian';
-import PiPlugin from './main';
+import { type App, PluginSettingTab, type SettingDefinitionItem } from 'obsidian';
+import type PiChatPlugin from './main';
 
-/** The settings this plugin saves. */
-export interface PiSettings {
-	/** An example text setting. */
-	secret: string;
+export interface PiChatSettings {
+	/** Tool calls start expanded. */
+	expandToolCalls: boolean;
+	/** Thinking starts expanded. */
+	expandThinking: boolean;
 }
 
-/** The value of each setting until the user changes it. */
-export const DEFAULT_SETTINGS: PiSettings = {
-	secret: 'default',
+export const DEFAULT_SETTINGS: PiChatSettings = {
+	expandToolCalls: false,
+	expandThinking: false,
 };
 
-/** The plugin's tab in the Obsidian settings window. */
-export class PiSettingTab extends PluginSettingTab {
-	plugin: PiPlugin;
-
-	constructor(app: App, plugin: PiPlugin) {
+export class PiChatSettingTab extends PluginSettingTab {
+	constructor(
+		app: App,
+		private plugin: PiChatPlugin,
+	) {
 		super(app, plugin);
-		this.plugin = plugin;
 	}
 
-	/** Builds the tab's content each time the user opens it. */
-	display(): void {
-		const { containerEl } = this;
+	getSettingDefinitions(): SettingDefinitionItem[] {
+		return [
+			{
+				name: 'Expand tool calls',
+				desc: 'Show what each tool call did without selecting it.',
+				control: { type: 'toggle', key: 'expandToolCalls' },
+			},
+			{
+				name: 'Expand thinking',
+				desc: "Show the model's thinking without selecting it.",
+				control: { type: 'toggle', key: 'expandThinking' },
+			},
+		];
+	}
 
-		containerEl.empty();
-
-		new Setting(containerEl)
-			.setName('Settings #1')
-			.setDesc("It's a secret")
-			.addText((text) =>
-				text
-					.setPlaceholder('Enter your secret')
-					.setValue(this.plugin.settings.secret)
-					.onChange(async (value) => {
-						this.plugin.settings.secret = value;
-						await this.plugin.saveSettings();
-					}),
-			);
+	async setControlValue(key: string, value: unknown): Promise<void> {
+		await super.setControlValue(key, value);
+		this.plugin.applySettings();
 	}
 }
