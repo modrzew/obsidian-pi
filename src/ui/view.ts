@@ -74,6 +74,8 @@ export class PiChatView extends ItemView {
 					if (!item.entryId) return Promise.reject(new Error('The message is not saved yet.'));
 					return this.requireCurrent().edit(item.entryId, item.parentId, text);
 				},
+				models: () => this.pool.listModels(),
+				setModel: (provider, modelId) => this.requireCurrent().setModel(provider, modelId),
 				restart: () => {
 					if (this.current) void this.pool.restart(this.current);
 				},

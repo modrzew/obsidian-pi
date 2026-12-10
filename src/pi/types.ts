@@ -30,6 +30,13 @@ export type TextContent = Extract<AssistantContent, { type: 'text' }>;
 export type ThinkingContent = Extract<AssistantContent, { type: 'thinking' }>;
 export type ToolCall = Extract<AssistantContent, { type: 'toolCall' }>;
 
+/** A model Pi can run, reduced to what the UI shows and sends back. */
+export interface ModelInfo {
+	provider: string;
+	id: string;
+	name: string;
+}
+
 /** RPC mode adds this event when an extension handler throws. */
 export interface ExtensionErrorEvent {
 	type: 'extension_error';

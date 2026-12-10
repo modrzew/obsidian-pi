@@ -1,7 +1,8 @@
-import { ButtonComponent, Component, type HoverParent, Keymap, setTooltip } from 'obsidian';
+import { ButtonComponent, Component, type HoverParent, Keymap, Notice, setTooltip } from 'obsidian';
 import { chatTitle } from '../chat/text';
 import { firstUserText, type Transcript, type TranscriptItem, type UserItem } from '../chat/transcript';
 import type { ChatState, ChatStatus } from '../pi/chat-runtime';
+import type { ModelInfo } from '../pi/types';
 import { Composer } from './composer';
 import { iconButton } from './icon-button';
 import { AssistantMessageView, type MessageContext, UserMessageView } from './message';
@@ -15,6 +16,10 @@ export interface ChatScreenContext extends Omit<MessageContext, 'edit' | 'onResi
 	send(text: string): Promise<void>;
 	stop(): Promise<void>;
 	edit(item: UserItem, text: string): Promise<void>;
+	/** The models Pi can run. */
+	models(): Promise<ModelInfo[]>;
+	/** Switches the chat's model. */
+	setModel(provider: string, modelId: string): Promise<void>;
 	/** Starts the chat's Pi again after it stopped. */
 	restart(): void;
 }
@@ -43,6 +48,12 @@ export class ChatScreen extends Component {
 	private composer: Composer;
 	/** Shown instead of the composer while Pi starts, or after it stopped. */
 	private footerStatusEl: HTMLElement;
+	/** The model picker below the composer. */
+	private modelEl: HTMLElement;
+	private modelSelect: HTMLSelectElement;
+	/** The models Pi offers, loaded once. */
+	private models: ModelInfo[] | null = null;
+	private currentModel: ModelInfo | null = null;
 	private shownStatus: ChatStatus | null = null;
 	private views = new Map<string, Rendered>();
 	private transcript: Transcript | null = null;
@@ -72,6 +83,9 @@ export class ChatScreen extends Component {
 			stop: () => context.stop(),
 		});
 		this.footerStatusEl = this.el.createDiv({ cls: 'pi-chat-footer-status' });
+		this.modelEl = this.el.createDiv({ cls: 'pi-chat-model' });
+		this.modelSelect = this.modelEl.createEl('select', { attr: { 'aria-label': 'Model' } });
+		this.modelSelect.addEventListener('change', () => void this.onModelChange());
 		this.messageContext = {
 			app: context.app,
 			settings: () => context.settings(),
@@ -102,6 +116,12 @@ export class ChatScreen extends Component {
 			this.shownStatus = status;
 			this.renderStatus(status);
 		}
+		const model = state?.model ?? null;
+		if (model !== this.currentModel) {
+			this.currentModel = model;
+			this.renderModel();
+		}
+		if (status.kind === 'ready' && !this.models) void this.loadModels();
 		if (!state) {
 			this.titleEl.setText('');
 			this.renderItems(null);
@@ -134,6 +154,7 @@ export class ChatScreen extends Component {
 	private renderStatus(status: ChatStatus) {
 		const ready = status.kind === 'ready';
 		this.composer.el.toggle(ready);
+		this.modelEl.toggle(ready);
 		this.footerStatusEl.toggle(!ready);
 		this.footerStatusEl.empty();
 		if (ready) return;
@@ -174,6 +195,40 @@ export class ChatScreen extends Component {
 		for (const [key, rendered] of this.views) this.remove(key, rendered);
 		this.transcript = null;
 		this.stickToEnd = true;
+	}
+
+	private async loadModels() {
+		try {
+			this.models = await this.context.models();
+			this.renderModel();
+		} catch {
+			// Pi isn't up yet; the next state change tries again.
+		}
+	}
+
+	/** Rebuilds the picker: the chat's model first, then the rest of Pi's models. */
+	private renderModel() {
+		const select = this.modelSelect;
+		select.empty();
+		const current = this.currentModel;
+		if (current) select.createEl('option', { value: modelValue(current), text: current.name });
+		for (const model of this.models ?? []) {
+			if (current && model.provider === current.provider && model.id === current.id) continue;
+			select.createEl('option', { value: modelValue(model), text: model.name });
+		}
+		if (current) select.value = modelValue(current);
+	}
+
+	private async onModelChange() {
+		const value = this.modelSelect.value;
+		const slash = value.indexOf('/');
+		if (slash < 0) return;
+		try {
+			await this.context.setModel(value.slice(0, slash), value.slice(slash + 1));
+		} catch (error) {
+			new Notice(`Couldn't switch the model: ${error instanceof Error ? error.message : String(error)}`);
+			this.renderModel();
+		}
 	}
 
 	/** Updates the messages that changed and leaves the rest of the DOM alone. */
@@ -284,4 +339,8 @@ function showsProgress(transcript: Transcript): boolean {
 
 function simpleView(el: HTMLElement): ItemView {
 	return { el, destroy: () => undefined };
+}
+
+function modelValue(model: ModelInfo): string {
+	return `${model.provider}/${model.id}`;
 }

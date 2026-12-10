@@ -4,6 +4,7 @@ import { type BridgeFile, type SessionSummary, writeBridge } from './bridge';
 import { ChatRuntime } from './chat-runtime';
 import { PiConnection, PiStartError } from './connection';
 import { locatePi, type PiCommand } from './locate';
+import type { ModelInfo } from './types';
 
 /** Whether Pi can be started at all. Chats have their own status. */
 export type PoolStatus =
@@ -42,10 +43,14 @@ export class PiPool {
 	private noticeListeners = new Set<(message: string) => void>();
 	private attempts = 0;
 	private disposed = false;
+	/** The models Pi can run, cached once listed. */
+	private models: ModelInfo[] | null = null;
 
 	constructor(
 		private cwd: string,
 		private locate: (refresh: boolean) => Promise<PiCommand | null> = locatePi,
+		/** Model pattern passed to `--model` for new processes. Empty follows Pi's own configuration. */
+		private defaultModel: () => string = () => '',
 	) {}
 
 	getStatus(): PoolStatus {
@@ -73,6 +78,14 @@ export class PiPool {
 	async listSessions(): Promise<SessionSummary[]> {
 		const sessions = await (await this.anyConnection()).listSessions();
 		return [...sessions].sort((a, b) => b.modified - a.modified);
+	}
+
+	/** The models Pi can run, from its configuration. */
+	async listModels(): Promise<ModelInfo[]> {
+		if (this.models) return this.models;
+		const { models } = await (await this.anyConnection()).request({ type: 'get_available_models' });
+		this.models = models.map((model) => ({ provider: model.provider, id: model.id, name: model.name }));
+		return this.models;
 	}
 
 	/** Chats that are responding, in the background or on screen. */
@@ -282,12 +295,18 @@ export class PiPool {
 			if (!command) throw new PiStartError("Pi isn't installed.", true);
 			this.bridge ??= writeBridge();
 			const bridge = await this.bridge;
-			const connection = await PiConnection.start(command, bridge.path, this.cwd, {
-				onNotice: (message) => {
-					for (const listener of this.noticeListeners) listener(message);
+			const connection = await PiConnection.start(
+				command,
+				bridge.path,
+				this.cwd,
+				{
+					onNotice: (message) => {
+						for (const listener of this.noticeListeners) listener(message);
+					},
+					onClose: (closed) => this.onClose(closed),
 				},
-				onClose: (closed) => this.onClose(closed),
-			});
+				this.defaultModel(),
+			);
 			if (this.disposed) {
 				await connection.stop();
 				throw new Error('Pi Chat was turned off.');

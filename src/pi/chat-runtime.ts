@@ -8,7 +8,7 @@ import {
 } from '../chat/transcript';
 import type { PiConnection } from './connection';
 import type { ExitInfo } from './process';
-import type { JsonAgentSessionEvent } from './types';
+import type { JsonAgentSessionEvent, ModelInfo } from './types';
 
 export type ChatStatus =
 	| { kind: 'starting' }
@@ -20,6 +20,8 @@ export interface ChatState {
 	/** Where Pi keeps the chat. Pi only writes the file once the chat has a first exchange. */
 	sessionFile: string;
 	sessionName: string | null;
+	/** The model the chat runs, once Pi has reported it. */
+	model: ModelInfo | null;
 	transcript: Transcript;
 }
 
@@ -54,6 +56,7 @@ export class ChatRuntime {
 			status: { kind: 'starting' },
 			sessionFile,
 			sessionName: null,
+			model: null,
 			transcript: emptyTranscript,
 		};
 	}
@@ -128,6 +131,13 @@ export class ChatRuntime {
 		await this.requireConnection().request({ type: 'abort' });
 	}
 
+	/** Switches the chat's model. */
+	async setModel(provider: string, modelId: string): Promise<void> {
+		const connection = this.requireConnection();
+		const model = await connection.request({ type: 'set_model', provider, modelId });
+		this.update({ model: { provider: model.provider, id: model.id, name: model.name } });
+	}
+
 	/**
 	 * Replaces a user message and everything after it with a new message. The old branch stays in the
 	 * session file, like Pi's /tree.
@@ -158,7 +168,10 @@ export class ChatRuntime {
 			// An answer that started meanwhile syncs again when it settles.
 			if (this.connection !== connection || this.running) return;
 			this.leafId = leafId;
-			this.update({ sessionName: state.sessionName ?? null });
+			this.update({
+				sessionName: state.sessionName ?? null,
+				model: state.model ? { provider: state.model.provider, id: state.model.id, name: state.model.name } : null,
+			});
 			this.setTranscript(transcriptFromEntries(entries, leafId));
 		})();
 		this.syncing = run.catch(() => undefined);

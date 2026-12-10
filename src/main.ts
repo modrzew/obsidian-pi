@@ -1,4 +1,5 @@
 import { FileSystemAdapter, Plugin } from 'obsidian';
+import { locatePi } from './pi/locate';
 import { PiPool } from './pi/pool';
 import { DEFAULT_SETTINGS, type PiChatSettings, PiChatSettingTab } from './settings';
 import { PiChatView, VIEW_TYPE } from './ui/view';
@@ -40,7 +41,7 @@ export default class PiChatPlugin extends Plugin {
 		if (!this.pool) {
 			const adapter = this.app.vault.adapter;
 			if (!(adapter instanceof FileSystemAdapter)) throw new Error('Pi Chat needs a vault on disk.');
-			this.pool = new PiPool(adapter.getBasePath());
+			this.pool = new PiPool(adapter.getBasePath(), locatePi, () => this.settings.defaultModel);
 		}
 		return this.pool;
 	}

@@ -45,7 +45,8 @@ function loginShellPath(): Promise<string | null> {
 	const shell = process.env.SHELL || (process.platform === 'darwin' ? '/bin/zsh' : '/bin/sh');
 	return new Promise((resolve) => {
 		let output = '';
-		const child = spawn(shell, ['-ilc', `printf '%s' "${START}$PATH${END}"`], {
+		// The braces around ${PATH} matter: a bare $PATH would swallow the underscore marker into the variable name.
+		const child = spawn(shell, ['-ilc', `printf '%s' "${START}\${PATH}${END}"`], {
 			stdio: ['ignore', 'pipe', 'ignore'],
 		});
 		const timer = setTimeout(() => child.kill('SIGKILL'), SHELL_TIMEOUT_MS);

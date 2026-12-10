@@ -58,10 +58,12 @@ export class PiConnection {
 		bridgePath: string,
 		cwd: string,
 		hooks: ConnectionHooks,
+		/** Model pattern for `--model`, e.g. the plugin's default-model setting. */
+		model?: string,
 	): Promise<PiConnection> {
 		let connection: PiConnection | null = null;
 		let exit: ExitInfo | null = null;
-		const pi = new PiProcess(command, [...PI_ARGS, '-e', bridgePath], cwd, {
+		const pi = new PiProcess(command, [...PI_ARGS, ...(model ? ['--model', model] : []), '-e', bridgePath], cwd, {
 			onRecord: (record) => connection?.onRecord(record, hooks),
 			onExit: (info) => {
 				exit = info;
