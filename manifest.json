@@ -4,7 +4,7 @@
 	"version": "0.1.0",
 	"minAppVersion": "1.13.0",
 	"description": "Chat about your notes with the Pi coding agent installed on your computer.",
-	"author": "Tomek Modrzynski",
+	"author": "Tomek Modrzyński",
 	"authorUrl": "https://github.com/modrzew",
 	"isDesktopOnly": true
 }
